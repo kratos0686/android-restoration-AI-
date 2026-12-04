@@ -39,7 +39,7 @@ export const CommandCenter: React.FC = () => {
       {
         id: 'cmd-nav-floorplan',
         category: 'Spatial Telemetry',
-        label: 'Open Interactive 2D Floorplan & AR LiDAR Room Scanner',
+        label: 'Open Interactive 2D Floorplan & AR Vision Room Scanner',
         detail: 'Drop moisture pins, long-press context menu, and synthesize SVG chambers',
         action: () => setActiveNav('floorplan'),
       },

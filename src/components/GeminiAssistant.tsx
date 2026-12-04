@@ -101,7 +101,7 @@ export const GeminiAssistant: React.FC = () => {
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-cyan-400" />
             <h2 className="text-sm font-semibold text-white">
-              Technician Voice / Text Telemetry Parser (`gemini-3-flash-preview`)
+              Technician Voice / Text Telemetry Parser (`gemini-4-hydrogen`)
             </h2>
           </div>
           <span className="text-xs font-mono text-slate-400">

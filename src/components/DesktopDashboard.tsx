@@ -667,7 +667,7 @@ export const DesktopDashboard: React.FC = () => {
                     2D Floorplan & Long-Press Moisture Pins
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {activeProject.pins.length} active pins · AR LiDAR Scanner
+                    {activeProject.pins.length} active pins · AR & Vision Scanner
                   </div>
                 </div>
               </div>

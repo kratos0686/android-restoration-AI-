@@ -81,7 +81,7 @@ export const ARScanner: React.FC = () => {
           <Camera className="w-4 h-4 text-cyan-400" />
           <div>
             <h3 className="text-sm font-semibold text-white">
-              AR LiDAR Room Scanner & Gemini Multimodal Vision Floorplan Builder
+              AR & Gemini Multimodal Vision Floorplan Builder
             </h3>
             <p className="text-xs text-slate-400">
               Extract room dimensions, classify materials, and append top-down 2D SVG chambers (`viewBox=&quot;0 0 100 100&quot;`)
@@ -133,7 +133,7 @@ export const ARScanner: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div className="md:col-span-7 space-y-3">
           <label htmlFor="vision-prompt" className="block text-xs font-medium text-slate-300">
-            Room Photo Telemetry / LiDAR Field Description
+            Room Photo Telemetry & Field Description
           </label>
           <textarea
             id="vision-prompt"

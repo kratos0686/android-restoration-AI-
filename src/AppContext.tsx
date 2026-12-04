@@ -1429,7 +1429,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         type: 'floorplan.reset',
         severity: 'warning',
         title: 'AR Scan Session Reset',
-        message: 'Discarded temporary LiDAR room mesh and restored primary baseline chamber.',
+        message: 'Discarded temporary room scan and restored primary baseline chamber.',
       });
     },
     []

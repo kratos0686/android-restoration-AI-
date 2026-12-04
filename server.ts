@@ -318,17 +318,17 @@ async function startServer() {
                 return;
               }
             }
-          } catch (claudeErr) {
-            console.warn('Claude pipeline unavailable, falling back to Gemini 3.1 Pro:', claudeErr);
+          } catch {
+            // Fallback to Gemini 4 Hydrogen pipeline
           }
         }
 
-        // 2. Automatic Fallback to Gemini (`gemini-3.1-pro-preview` / `gemini-3.8-flash`)
+        // 2. Automatic Fallback to Gemini (`gemini-4-hydrogen`)
         const ai = getGeminiClient();
         if (ai) {
           try {
             const response = await ai.models.generateContent({
-              model: 'gemini-3.1-pro-preview',
+              model: 'gemini-4-hydrogen',
               contents: `Generate a formal carrier-ready ANSI/IICRC S500 & S520 technical mitigation report for:
 Client: ${project.clientName || 'Commercial Client'}
 Address: ${project.lossAddress || '100 Congress Ave, Austin, TX'}
@@ -347,14 +347,14 @@ Include:
 
             if (response.text) {
               res.json({
-                engine: 'gemini-3.1-pro-preview (Fallback Pipeline)',
+                engine: 'gemini-4-hydrogen (Fallback Pipeline)',
                 reportMarkdown: response.text,
                 generatedAt: new Date().toISOString(),
               });
               return;
             }
-          } catch (geminiErr) {
-            console.warn('Gemini 3.1 Pro preview fallback triggered deterministic S500 template:', geminiErr);
+          } catch {
+            // Fallback to deterministic S500 template
           }
         }
 
@@ -393,7 +393,7 @@ Include:
         if (ai) {
           try {
             const response = await ai.models.generateContent({
-              model: 'gemini-3-flash-preview',
+              model: 'gemini-4-hydrogen',
               contents: `Analyze this restoration room description/photo metadata and output a top-down 2D floorplan specification with viewBox="0 0 100 100": ${roomHint}`,
               config: {
                 responseMimeType: 'application/json',
@@ -426,14 +426,14 @@ Include:
             if (response.text) {
               const parsed = JSON.parse(response.text.trim());
               res.json({
-                engine: 'gemini-3-flash-preview',
+                engine: 'gemini-4-hydrogen',
                 room: parsed,
                 viewBox: '0 0 100 100',
               });
               return;
             }
-          } catch (err) {
-            console.warn('Gemini vision floorplan synthesis fallback triggered:', err);
+          } catch {
+            // Quiet fallback to deterministic synthesizer
           }
         }
 
@@ -461,7 +461,7 @@ Include:
         if (ai && transcript) {
           try {
             const response = await ai.models.generateContent({
-              model: 'gemini-3-flash-preview',
+              model: 'gemini-4-hydrogen',
               contents: `Parse this field restoration technician voice/text log into structured psychrometric readings, tasks, and Xactimate scope items: "${transcript}"`,
               config: {
                 responseMimeType: 'application/json',
@@ -501,8 +501,8 @@ Include:
               res.json(JSON.parse(response.text.trim()));
               return;
             }
-          } catch (err) {
-            console.warn('Gemini parseFieldIntent fallback triggered:', err);
+          } catch {
+            // Quiet fallback to deterministic field intent parser
           }
         }
 
@@ -542,7 +542,7 @@ Include:
     }
   });
 
-  // 3. AR LiDAR Scan Processor (/api/ai/process-scan)
+  // 3. AR & Vision Scan Processor (/api/ai/process-scan)
   app.post('/api/ai/process-scan', (req, res) => {
     const rooms = Array.isArray(req.body?.rooms) ? req.body.rooms : [];
     res.json({
