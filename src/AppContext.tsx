@@ -684,6 +684,7 @@ const INITIAL_FIELD_UNITS: FieldUnit[] = [
 export type ActiveNavTab =
   | 'dashboard'
   | 'intake'
+  | 'scanner'
   | 'dispatch'
   | 'equipment'
   | 'floorplan'

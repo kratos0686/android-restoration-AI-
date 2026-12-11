@@ -9,10 +9,12 @@ import {
   Lock,
   Unlock,
   Droplets,
+  Box,
 } from 'lucide-react';
 import { ActiveNavTab, useApp } from '../AppContext';
 import { MobileDashboard } from './MobileDashboard';
 import { NewProject } from './NewProject';
+import { ARScanner } from './ARScanner';
 import { FloorplanViewer } from './FloorplanViewer';
 import { CrewDispatch } from './CrewDispatch';
 import { EquipmentManager } from './EquipmentManager';
@@ -26,6 +28,7 @@ const MOBILE_TABS: {
 }[] = [
   { id: 'dashboard', label: 'Field', icon: LayoutDashboard },
   { id: 'intake', label: 'Intake', icon: FilePlus2 },
+  { id: 'scanner', label: '3D Scan', icon: Box },
   { id: 'floorplan', label: '2D Map', icon: Layers },
   { id: 'dispatch', label: 'Dispatch', icon: Truck },
   { id: 'equipment', label: 'S500 Calc', icon: Zap },
@@ -102,15 +105,19 @@ export const MobileApp: React.FC = () => {
       </header>
 
       {/* Mobile Main Content Area */}
-      <main className="flex-1 p-3.5 overflow-x-hidden">
+      <main className="flex-1 p-3.5 pb-20 overflow-x-hidden">
         {activeNav === 'dashboard' && <MobileDashboard />}
         {activeNav === 'intake' && <NewProject />}
+        {activeNav === 'scanner' && (
+          <ARScanner onOpen2DMap={() => setActiveNav('floorplan')} />
+        )}
         {activeNav === 'floorplan' && <FloorplanViewer />}
         {activeNav === 'dispatch' && <CrewDispatch />}
         {activeNav === 'equipment' && <EquipmentManager />}
         {activeNav === 'documentation' && <ProjectDocumentationCenter />}
         {activeNav !== 'dashboard' &&
           activeNav !== 'intake' &&
+          activeNav !== 'scanner' &&
           activeNav !== 'floorplan' &&
           activeNav !== 'dispatch' &&
           activeNav !== 'equipment' &&
@@ -118,7 +125,7 @@ export const MobileApp: React.FC = () => {
       </main>
 
       {/* Fixed Bottom Technician Navigation Bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-white/10 bg-[#0c121e]/95 backdrop-blur-xl px-1.5 py-1.5 grid grid-cols-6 gap-1">
+      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-white/10 bg-[#0c121e]/95 backdrop-blur-xl px-1.5 py-1.5 grid grid-cols-7 gap-1">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeNav === tab.id;

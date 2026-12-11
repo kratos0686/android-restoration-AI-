@@ -587,10 +587,10 @@ export const DesktopDashboard: React.FC = () => {
               </p>
             </div>
             <button
-              onClick={() => setActiveNav('floorplan')}
+              onClick={() => setActiveNav('scanner')}
               className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 hover:text-cyan-300"
             >
-              Open 2D Moisture Map
+              Open Live 3D Room Scanner Tab
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -657,21 +657,21 @@ export const DesktopDashboard: React.FC = () => {
 
           <div className="space-y-2.5 pt-1">
             <button
-              onClick={() => setActiveNav('floorplan')}
+              onClick={() => setActiveNav('scanner')}
               className="w-full flex items-center justify-between rounded-lg border border-white/10 bg-[#090d16]/80 hover:border-cyan-500/40 p-3 text-left transition"
             >
               <div className="flex items-center gap-3">
                 <Layers className="w-4 h-4 text-cyan-400" />
                 <div>
                   <div className="text-xs font-semibold text-slate-100">
-                    2D Floorplan & Long-Press Moisture Pins
+                    Live 3D Room Scanner Tab
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {activeProject.pins.length} active pins · AR & Vision Scanner
+                    Full-window 360° camera scan &amp; 3D room printout
                   </div>
                 </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-slate-400" />
+              <ArrowUpRight className="w-4 h-4 text-slate-500" />
             </button>
 
             <button

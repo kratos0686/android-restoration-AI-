@@ -13,11 +13,13 @@ import {
   Droplets,
   UserCheck,
   LogIn,
+  Box,
 } from 'lucide-react';
 import { ActiveNavTab, useApp } from '../AppContext';
 import { Role, ROLE_PERMISSIONS } from '../types';
 import { DesktopDashboard } from './DesktopDashboard';
 import { NewProject } from './NewProject';
+import { ARScanner } from './ARScanner';
 import { FloorplanViewer } from './FloorplanViewer';
 import { CrewDispatch } from './CrewDispatch';
 import { EquipmentManager } from './EquipmentManager';
@@ -45,9 +47,15 @@ const NAV_ITEMS: {
     icon: FilePlus2,
   },
   {
+    id: 'scanner',
+    label: 'Live 3D Room Scanner',
+    sublabel: '360° Camera Scan & 3D Printout',
+    icon: Box,
+  },
+  {
     id: 'floorplan',
-    label: '2D Moisture Floorplan',
-    sublabel: 'Long-Press Pins & AR Scan',
+    label: '2D Moisture Map',
+    sublabel: '2D Floorplan & %MC Pins',
     icon: Layers,
   },
   {
@@ -251,9 +259,12 @@ export const DesktopApp: React.FC = () => {
         </header>
 
         {/* Active View Container */}
-        <main className="flex-1 p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-6 max-w-[1680px] w-full mx-auto">
           {activeNav === 'dashboard' && <DesktopDashboard />}
           {activeNav === 'intake' && <NewProject />}
+          {activeNav === 'scanner' && (
+            <ARScanner onOpen2DMap={() => setActiveNav('floorplan')} />
+          )}
           {activeNav === 'floorplan' && <FloorplanViewer />}
           {activeNav === 'dispatch' && <CrewDispatch />}
           {activeNav === 'equipment' && <EquipmentManager />}

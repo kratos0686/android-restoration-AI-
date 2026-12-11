@@ -62,6 +62,10 @@ class IntelligenceRouterService {
     prompt: string;
     roomName?: string;
     imageBase64?: string;
+    images?: Array<{ mimeType: string; data: string }>;
+    measuredLengthFt?: number;
+    measuredWidthFt?: number;
+    measuredHeightFt?: number;
   }): Promise<VisionFloorplanResponse> {
     const res = await fetch('/api/ai/router/buildFloorplanFromImages', {
       method: 'POST',

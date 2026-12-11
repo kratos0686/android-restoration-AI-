@@ -157,14 +157,14 @@ export const MobileDashboard: React.FC = () => {
       {/* Mobile Field Action Grid */}
       <div className="grid grid-cols-2 gap-2.5">
         <button
-          onClick={() => setActiveNav('floorplan')}
+          onClick={() => setActiveNav('scanner')}
           className="rounded-xl border border-white/10 bg-[#0c121e]/90 p-3 text-left flex items-center gap-2.5"
         >
           <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
           <div>
-            <div className="text-xs font-semibold text-slate-100">2D Moisture Map</div>
+            <div className="text-xs font-semibold text-slate-100">Live 3D Scan</div>
             <div className="text-[10px] text-slate-400 font-mono">
-              {activeProject.pins.length} Pins Active
+              360° Camera &amp; 3D Print
             </div>
           </div>
         </button>

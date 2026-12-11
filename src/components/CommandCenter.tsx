@@ -37,10 +37,17 @@ export const CommandCenter: React.FC = () => {
         action: () => setActiveNav('intake'),
       },
       {
+        id: 'cmd-nav-scanner',
+        category: 'Spatial Telemetry',
+        label: 'Open Dedicated Live 3D Room Scanner Tab',
+        detail: 'Full-window 360° live camera room scan & 3D volumetric blueprint printout',
+        action: () => setActiveNav('scanner'),
+      },
+      {
         id: 'cmd-nav-floorplan',
         category: 'Spatial Telemetry',
-        label: 'Open Interactive 2D Floorplan & AR Vision Room Scanner',
-        detail: 'Drop moisture pins, long-press context menu, and synthesize SVG chambers',
+        label: 'Open 2D Moisture Map & Chamber Pin Matrix',
+        detail: 'Drop numbered moisture pins & inspect %MC history',
         action: () => setActiveNav('floorplan'),
       },
       {

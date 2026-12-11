@@ -7,7 +7,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -387,14 +387,53 @@ Include:
       }
 
       if (method === 'buildFloorplanFromImages') {
-        const roomHint = String(payload.prompt || 'Primary Master Suite & Corridor (24ft x 18ft)');
+        const roomHint = String(
+          payload.prompt || 'Primary Master Suite & Corridor (24ft x 18ft)'
+        );
+        const rawImages: Array<{ mimeType?: string; data?: string }> = Array.isArray(
+          payload.images
+        )
+          ? payload.images
+          : payload.imageBase64
+          ? [{ mimeType: 'image/jpeg', data: String(payload.imageBase64) }]
+          : [];
+
+        const measuredLen = Number(payload.measuredLengthFt) || 24;
+        const measuredWid = Number(payload.measuredWidthFt) || 18;
+        const measuredHgt = Number(payload.measuredHeightFt) || 10;
+
         const ai = getGeminiClient();
 
         if (ai) {
           try {
+            const imageParts = rawImages
+              .filter((img) => img && typeof img.data === 'string' && img.data.length > 20)
+              .map((img) => {
+                const cleanBase64 = String(img.data).replace(
+                  /^data:image\/[a-zA-Z0-9+.-]+;base64,/,
+                  ''
+                );
+                return {
+                  inlineData: {
+                    mimeType: img.mimeType || 'image/jpeg',
+                    data: cleanBase64,
+                  },
+                };
+              });
+
+            const textPrompt = `Analyze this active 3D restoration room scan telemetry and any attached room camera keyframes.
+Active 3D Polygon Measurements: ${measuredLen}ft length x ${measuredWid}ft width x ${measuredHgt}ft ceiling height.
+Field Notes: ${roomHint}
+Extract accurate room dimensions, classify flooring/wall/trim substrates per ANSI/IICRC S500, and estimate wet area square footage.`;
+
+            const contents =
+              imageParts.length > 0
+                ? { parts: [...imageParts, { text: textPrompt }] }
+                : textPrompt;
+
             const response = await ai.models.generateContent({
               model: 'gemini-4-hydrogen',
-              contents: `Analyze this restoration room description/photo metadata and output a top-down 2D floorplan specification with viewBox="0 0 100 100": ${roomHint}`,
+              contents,
               config: {
                 responseMimeType: 'application/json',
                 responseSchema: {
@@ -426,28 +465,32 @@ Include:
             if (response.text) {
               const parsed = JSON.parse(response.text.trim());
               res.json({
-                engine: 'gemini-4-hydrogen',
+                engine:
+                  imageParts.length > 0
+                    ? `gemini-4-hydrogen (${imageParts.length} Camera Frame(s) Analyzed)`
+                    : 'gemini-4-hydrogen',
                 room: parsed,
                 viewBox: '0 0 100 100',
               });
               return;
             }
           } catch {
-            // Quiet fallback to deterministic synthesizer
+            // Quiet fallback to deterministic synthesizer using active 3D scan dimensions
           }
         }
 
+        const area = Math.round(measuredLen * measuredWid);
         res.json({
-          engine: 'Gemini-Vision-Synthesizer',
+          engine: 'Active-3D-Geometry-Synthesizer',
           room: {
-            roomName: payload.roomName || 'North Mechanical & Server Annex',
-            lengthFt: 24,
-            widthFt: 18,
-            heightFt: 10,
+            roomName: payload.roomName || 'Scanned 3D Chamber',
+            lengthFt: measuredLen,
+            widthFt: measuredWid,
+            heightFt: measuredHgt,
             flooringMaterial: 'Sealed Concrete / Vinyl Plank',
             wallMaterial: '5/8" Type X Gypsum Drywall',
             trimMaterial: '4" Rubber Cove Base',
-            wetAreaSqFt: 280,
+            wetAreaSqFt: Math.round(area * 0.65),
           },
           viewBox: '0 0 100 100',
         });
@@ -554,23 +597,55 @@ Include:
   });
 
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
+    let vitePromise: Promise<import('vite').ViteDevServer> | null = null;
+    const getViteServer = () => {
+      if (!vitePromise) {
+        vitePromise = import('vite').then(({ createServer: createViteServer }) =>
+          createViteServer({
+            server: {
+              middlewareMode: true,
+              hmr: false,
+              watch: null,
+            },
+            appType: 'spa',
+          })
+        );
+      }
+      return vitePromise;
+    };
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await getViteServer();
+        const cleanPath = req.path.split('?')[0];
+        if (cleanPath.endsWith('.tsx') || cleanPath.endsWith('.ts')) {
+          const absPath = path.resolve(__dirname, cleanPath.replace(/^\/+/, ''));
+          const mod = vite.moduleGraph.getModuleById(absPath);
+          if (mod) {
+            vite.moduleGraph.invalidateModule(mod);
+          }
+        }
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
     });
-    app.use(vite.middlewares);
+
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Restoration-AI server listening on http://0.0.0.0:${PORT}`);
+      void getViteServer();
+    });
   } else {
     const distPath = path.join(__dirname, 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
-  }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Restoration-AI server listening on http://0.0.0.0:${PORT}`);
-  });
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Restoration-AI server listening on http://0.0.0.0:${PORT}`);
+    });
+  }
 }
 
 startServer();
