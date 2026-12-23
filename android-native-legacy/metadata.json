@@ -1,0 +1,6 @@
+{
+  "name": "Restoration-AI",
+  "description": "Operational intelligence and water restoration management platform featuring psychrometric logging, AR floor planning, real-time message streams, and Gemini billing helper.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
