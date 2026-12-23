@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the generated report PDFs are exposed to share targets. -->
+<paths>
+    <cache-path name="reports" path="reports/" />
+</paths>
